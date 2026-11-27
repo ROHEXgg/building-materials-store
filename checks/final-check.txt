@@ -1,0 +1,48 @@
+=== docker compose up -d --build ===
+(все сервисы и PostgreSQL собраны и запущены одной командой)
+
+=== docker compose ps ===
+NAME                 IMAGE                                   COMMAND                  SERVICE        CREATED          STATUS          PORTS
+store-catalog        building-materials-store-catalog        "java -jar app.jar"      catalog        49 seconds ago   Up 47 seconds   8081/tcp
+store-db             postgres:16                             "docker-entrypoint.s…"   db             49 seconds ago   Up 48 seconds   5432/tcp
+store-gateway        nginx:alpine                            "/docker-entrypoint.…"   gateway        49 seconds ago   Up 46 seconds   0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
+store-notification   building-materials-store-notification   "java -jar app.jar"      notification   49 seconds ago   Up 47 seconds   8083/tcp
+store-orders         building-materials-store-orders         "java -jar app.jar"      orders         49 seconds ago   Up 46 seconds   8082/tcp
+
+=== GET /api/health ===
+{"status":"UP","service":"catalog-service"}
+
+=== POST /api/products (создание товара) ===
+{"id":4,"name":"Краска фасадная, 10 л","category":"Лакокрасочные материалы","price":2150.00,"stock":40}
+
+=== POST /api/orders (заказ: orders-service -> catalog-service, -> notification-service) ===
+{"id":2,"productId":1,"productName":"Краска фасадная, 10 л","quantity":2,"totalPrice":3780.0,"status":"CREATED","createdAt":"2026-11-27T20:21:20.927166847Z"}
+
+=== GET /api/orders ===
+[{"id":1,"productId":1,"productName":"Краска фасадная, 10 л","quantity":2,"totalPrice":3780.00,"status":"PAID","createdAt":"2026-11-27T20:20:12.840997Z"},{"id":2,"productId":1,"productName":"Краска фасадная, 10 л","quantity":2,"totalPrice":3780.00,"status":"CREATED","createdAt":"2026-11-27T20:21:20.927167Z"}]
+
+=== GET /api/notifications ===
+[{"sentAt":"2026-11-27T20:21:21.787000752Z","message":"Создан заказ №2: Краска фасадная, 10 л x2 на сумму 3780.0 руб.","orderId":2}]
+
+=== PUT /api/orders/1 (смена статуса на PAID) ===
+{"id":1,"productId":1,"productName":"Краска фасадная, 10 л","quantity":2,"totalPrice":3780.00,"status":"PAID","createdAt":"2026-11-27T20:20:12.840997Z"}
+
+=== docker compose down / up -d (перезапуск) ===
+(перезапуск выполнен, volume db_data сохранён)
+
+=== GET /api/orders после перезапуска ===
+[{"id":1,"productId":1,"productName":"Краска фасадная, 10 л","quantity":2,"totalPrice":3780.00,"status":"PAID","createdAt":"2026-11-27T20:20:12.840997Z"},{"id":2,"productId":1,"productName":"Краска фасадная, 10 л","quantity":2,"totalPrice":3780.00,"status":"CREATED","createdAt":"2026-11-27T20:21:20.927167Z"}]
+
+=== docker compose logs (фрагменты) ===
+--- notification ---
+store-notification  | 2026-11-27T20:21:21.460Z  INFO 1 --- [notification-service] [nio-8083-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+store-notification  | 2026-11-27T20:21:21.463Z  INFO 1 --- [notification-service] [nio-8083-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+store-notification  | 2026-11-27T20:21:21.476Z  INFO 1 --- [notification-service] [nio-8083-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 12 ms
+store-notification  | 2026-11-27T20:21:21.788Z  INFO 1 --- [notification-service] [nio-8083-exec-1] c.s.n.NotificationController             : NOTIFICATION orderId=2 message=Создан заказ №2: Краска фасадная, 10 л x2 на сумму 3780.0 руб.
+store-notification  | 2026-11-27T20:21:22.389Z  INFO 1 --- [notification-service] [nio-8083-exec-3] c.s.n.NotificationController             : NOTIFICATION orderId=1 message=Заказ №1: новый статус PAID
+--- orders ---
+store-orders  | 2026-11-27T20:20:50.353Z  INFO 1 --- [orders-service] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8082 (http) with context path '/'
+store-orders  | 2026-11-27T20:20:50.375Z  INFO 1 --- [orders-service] [           main] c.store.orders.OrdersServiceApplication  : Started OrdersServiceApplication in 15.13 seconds (process running for 17.195)
+store-orders  | 2026-11-27T20:21:04.375Z  INFO 1 --- [orders-service] [nio-8082-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+store-orders  | 2026-11-27T20:21:04.376Z  INFO 1 --- [orders-service] [nio-8082-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+store-orders  | 2026-11-27T20:21:04.382Z  INFO 1 --- [orders-service] [nio-8082-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 5 ms

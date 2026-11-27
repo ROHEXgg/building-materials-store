@@ -33,31 +33,52 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="client" value="Клиент (браузер)&#10;[Web Browser]&#10;&#10;Каталог, корзина, заказы" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=top;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="80" y="250" width="170" height="110" as="geometry" />
+        <mxCell id="client" value="Клиент (браузер)&#10;[Web Browser]&#10;&#10;Каталог, заказы" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=top;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="330" width="170" height="100" as="geometry" />
         </mxCell>
         <mxCell id="gateway" value="API Gateway&#10;[nginx]&#10;&#10;Единая входная точка,&#10;маршрутизация запросов" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="330" y="250" width="180" height="110" as="geometry" />
+          <mxGeometry x="280" y="330" width="180" height="100" as="geometry" />
         </mxCell>
-        <mxCell id="api" value="Store API&#10;[Java 21, Spring Boot]&#10;&#10;Каталог, товары, заказы,&#10;уведомления" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;verticalAlign=top;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="590" y="250" width="190" height="110" as="geometry" />
+        <mxCell id="catalog" value="catalog-service&#10;[Java 21, Spring Boot]&#10;&#10;Каталог товаров,&#10;CRUD /products, порт 8081" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;verticalAlign=top;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="540" y="120" width="200" height="110" as="geometry" />
         </mxCell>
-        <mxCell id="db" value="PostgreSQL 16&#10;[Database]&#10;&#10;Товары, заказы, остатки;&#10;volume db_data" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#f8cecc;strokeColor=#b85450;verticalAlign=top;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="610" y="480" width="150" height="100" as="geometry" />
+        <mxCell id="orders" value="orders-service&#10;[Java 21, Spring Boot]&#10;&#10;Заказы, CRUD /orders,&#10;порт 8082" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;verticalAlign=top;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="540" y="330" width="200" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="notification" value="notification-service&#10;[Java 21, Spring Boot]&#10;&#10;Уведомления о заказах,&#10;логи, порт 8083" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;verticalAlign=top;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="540" y="540" width="200" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="db" value="PostgreSQL 16&#10;[Database]&#10;&#10;products, orders;&#10;volume db_data" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#f8cecc;strokeColor=#b85450;verticalAlign=top;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="840" y="180" width="160" height="110" as="geometry" />
         </mxCell>
         <mxCell id="storage" value="Object Storage (MinIO)&#10;[File Storage]&#10;&#10;Фотографии товаров" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;verticalAlign=top;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="870" y="480" width="170" height="100" as="geometry" />
+          <mxGeometry x="840" y="480" width="160" height="100" as="geometry" />
         </mxCell>
-        <mxCell id="c1" value="Запросы&#10;[HTTP/JSON]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;fontSize=11;" edge="1" parent="1" source="client" target="gateway">
+        <mxCell id="c1" value="HTTP/JSON" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;fontSize=11;" edge="1" parent="1" source="client" target="gateway">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c2" value="Маршрутизация&#10;[HTTP]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;fontSize=11;" edge="1" parent="1" source="gateway" target="api">
+        <mxCell id="c2" value="/api/products" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;fontSize=11;" edge="1" parent="1" source="gateway" target="catalog">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c3" value="SQL-запросы&#10;[JDBC, порт 5432]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;fontSize=11;" edge="1" parent="1" source="api" target="db">
+        <mxCell id="c3" value="/api/orders" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;fontSize=11;" edge="1" parent="1" source="gateway" target="orders">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c4" value="Загрузка и выдача&#10;фото товаров [HTTP/S3]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;fontSize=11;" edge="1" parent="1" source="api" target="storage">
+        <mxCell id="c4" value="/api/notifications" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;fontSize=11;" edge="1" parent="1" source="gateway" target="notification">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" value="SQL [JDBC]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;fontSize=11;" edge="1" parent="1" source="catalog" target="db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" value="SQL [JDBC]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;fontSize=11;" edge="1" parent="1" source="orders" target="db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" value="HTTP: проверка товара" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;fontSize=11;" edge="1" parent="1" source="orders" target="catalog">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c8" value="HTTP: уведомление" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;fontSize=11;" edge="1" parent="1" source="orders" target="notification">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" value="Фото товаров [HTTP/S3]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;fontSize=11;" edge="1" parent="1" source="catalog" target="storage">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>
@@ -68,46 +89,52 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="boundary" value="Store API [Spring Boot]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#82b366;dashed=1;fontSize=13;verticalAlign=top;align=left;spacingLeft=10;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="180" y="80" width="640" height="520" as="geometry" />
-        </mxCell>
-        <mxCell id="productController" value="ProductController&#10;[REST Controller]&#10;&#10;CRUD /products" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=top;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="230" y="130" width="170" height="90" as="geometry" />
+        <mxCell id="boundary" value="orders-service [Spring Boot]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#82b366;dashed=1;fontSize=13;verticalAlign=top;align=left;spacingLeft=10;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="120" y="100" width="560" height="420" as="geometry" />
         </mxCell>
         <mxCell id="orderController" value="OrderController&#10;[REST Controller]&#10;&#10;CRUD /orders" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=top;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="590" y="130" width="170" height="90" as="geometry" />
+          <mxGeometry x="170" y="160" width="170" height="90" as="geometry" />
         </mxCell>
-        <mxCell id="productService" value="ProductService&#10;[Service]&#10;&#10;Логика каталога&#10;и остатков" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;verticalAlign=top;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="230" y="300" width="170" height="90" as="geometry" />
-        </mxCell>
-        <mxCell id="orderService" value="OrderService&#10;[Service]&#10;&#10;Логика заказов&#10;и уведомлений" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;verticalAlign=top;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="590" y="300" width="170" height="90" as="geometry" />
-        </mxCell>
-        <mxCell id="productRepo" value="ProductRepository&#10;[Spring Data JPA]&#10;&#10;Таблица products" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;verticalAlign=top;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="230" y="460" width="170" height="90" as="geometry" />
+        <mxCell id="orderService" value="OrderService&#10;[Service]&#10;&#10;Логика заказов: проверка&#10;товара, сумма, статус" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;verticalAlign=top;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="450" y="160" width="180" height="90" as="geometry" />
         </mxCell>
         <mxCell id="orderRepo" value="OrderRepository&#10;[Spring Data JPA]&#10;&#10;Таблица orders" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;verticalAlign=top;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="590" y="460" width="170" height="90" as="geometry" />
+          <mxGeometry x="760" y="160" width="170" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="catalogClient" value="CatalogClient&#10;[HTTP client]&#10;&#10;GET /products/{id}" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;verticalAlign=top;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="170" y="360" width="170" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="notificationClient" value="NotificationClient&#10;[HTTP client]&#10;&#10;POST /notifications" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;verticalAlign=top;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="450" y="360" width="180" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="catalogOut" value="catalog-service&#10;порт 8081" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;verticalAlign=top;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="170" y="580" width="170" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="notificationOut" value="notification-service&#10;порт 8083" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;verticalAlign=top;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="450" y="580" width="180" height="80" as="geometry" />
         </mxCell>
         <mxCell id="dbOut" value="PostgreSQL&#10;[Database]" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#f8cecc;strokeColor=#b85450;verticalAlign=top;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="400" y="650" width="160" height="90" as="geometry" />
+          <mxGeometry x="770" y="580" width="150" height="90" as="geometry" />
         </mxCell>
-        <mxCell id="k1" value="вызывает" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;fontSize=11;" edge="1" parent="1" source="productController" target="productService">
+        <mxCell id="k1" value="вызывает" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;fontSize=11;" edge="1" parent="1" source="orderController" target="orderService">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="k2" value="вызывает" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;fontSize=11;" edge="1" parent="1" source="orderController" target="orderService">
+        <mxCell id="k2" value="читает/пишет" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;fontSize=11;" edge="1" parent="1" source="orderService" target="orderRepo">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="k3" value="читает/пишет" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;fontSize=11;" edge="1" parent="1" source="productService" target="productRepo">
+        <mxCell id="k3" value="проверка товара" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;fontSize=11;" edge="1" parent="1" source="orderService" target="catalogClient">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="k4" value="читает/пишет" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;fontSize=11;" edge="1" parent="1" source="orderService" target="orderRepo">
+        <mxCell id="k4" value="уведомление" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;fontSize=11;" edge="1" parent="1" source="orderService" target="notificationClient">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="k5" value="SQL [JDBC]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;fontSize=11;" edge="1" parent="1" source="productRepo" target="dbOut">
+        <mxCell id="k5" value="HTTP" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;fontSize=11;" edge="1" parent="1" source="catalogClient" target="catalogOut">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="k6" value="SQL [JDBC]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;fontSize=11;" edge="1" parent="1" source="orderRepo" target="dbOut">
+        <mxCell id="k6" value="HTTP" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;fontSize=11;" edge="1" parent="1" source="notificationClient" target="notificationOut">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="k7" value="SQL [JDBC]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;fontSize=11;" edge="1" parent="1" source="orderRepo" target="dbOut">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>

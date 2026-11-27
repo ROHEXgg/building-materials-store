@@ -12,8 +12,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.math.BigDecimal;
-import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
@@ -21,26 +19,20 @@ import java.util.Map;
 @RequestMapping("/orders")
 public class OrderController {
 
-    private final OrderRepository repository;
-    private final CatalogClient catalogClient;
-    private final NotificationClient notificationClient;
+    private final OrderService service;
 
-    public OrderController(OrderRepository repository,
-                           CatalogClient catalogClient,
-                           NotificationClient notificationClient) {
-        this.repository = repository;
-        this.catalogClient = catalogClient;
-        this.notificationClient = notificationClient;
+    public OrderController(OrderService service) {
+        this.service = service;
     }
 
     @GetMapping
     public List<Order> getAll() {
-        return repository.findAll();
+        return service.findAll();
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<Order> getById(@PathVariable Long id) {
-        return repository.findById(id)
+        return service.findById(id)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
@@ -49,49 +41,22 @@ public class OrderController {
     public ResponseEntity<Order> create(@RequestBody Map<String, Object> body) {
         long productId = Long.parseLong(String.valueOf(body.get("productId")));
         int quantity = Integer.parseInt(String.valueOf(body.get("quantity")));
-
-        // обращение к catalog-service по HTTP: проверка товара и получение цены
-        Map<String, Object> product = catalogClient.getProduct(productId);
-
-        Order order = new Order();
-        order.setProductId(productId);
-        order.setProductName(CatalogClient.nameOf(product));
-        order.setQuantity(quantity);
-        order.setTotalPrice(CatalogClient.priceOf(product).multiply(BigDecimal.valueOf(quantity)));
-        order.setStatus("CREATED");
-        order.setCreatedAt(Instant.now());
-
-        Order saved = repository.save(order);
-
-        // обращение к notification-service по HTTP
-        notificationClient.sendOrderNotification(saved.getId(),
-                "Создан заказ №" + saved.getId() + ": " + saved.getProductName()
-                        + " x" + quantity + " на сумму " + saved.getTotalPrice() + " руб.");
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.create(productId, quantity));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<Order> updateStatus(@PathVariable Long id, @RequestBody Map<String, String> body) {
-        return repository.findById(id)
-                .map(order -> {
-                    String status = body.getOrDefault("status", order.getStatus());
-                    order.setStatus(status);
-                    Order saved = repository.save(order);
-                    notificationClient.sendOrderNotification(saved.getId(),
-                            "Заказ №" + saved.getId() + ": новый статус " + status);
-                    return ResponseEntity.ok(saved);
-                })
+        return service.findById(id)
+                .flatMap(order -> service.updateStatus(id, body.getOrDefault("status", order.getStatus())))
+                .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        if (!repository.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-        repository.deleteById(id);
-        return ResponseEntity.noContent().build();
+        return service.delete(id)
+                ? ResponseEntity.noContent().build()
+                : ResponseEntity.notFound().build();
     }
 
     @ExceptionHandler(CatalogClient.ProductNotFoundException.class)

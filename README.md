@@ -43,13 +43,22 @@ docker build -t store-api .
 docker run -d -p 8080:8080 --name store-api store-api
 ```
 
-## Проверка
+Текстовый вывод проверки контейнера: `checks/container-check.txt`.
+
+## Запуск через Docker Compose (API + PostgreSQL)
 
 ```bash
-curl http://localhost:8080/health
-curl http://localhost:8080/products
-docker ps
-docker logs store-api
+docker compose up -d --build
+docker compose ps
 ```
 
-Текстовый вывод проверки: `checks/container-check.txt`.
+Проверка CRUD и сохранения данных:
+
+```bash
+curl http://localhost:8080/products
+curl -X POST http://localhost:8080/products -H "Content-Type: application/json" --data-binary @checks/product.json
+docker compose down && docker compose up -d   # данные сохраняются за счёт volume db_data
+docker compose logs
+```
+
+Текстовый вывод проверки: `checks/compose-check.txt`.

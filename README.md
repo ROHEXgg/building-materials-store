@@ -19,4 +19,37 @@
 
 - `README.md` — описание проекта;
 - `project-notes.md` — рабочие заметки;
-- `api-plan.md` — план API.
+- `api-plan.md` — план API;
+- `git-conflict.md` — описание merge-конфликта и его решения;
+- `architecture.md` + `docs/` — архитектура системы (C4);
+- `src/` — исходный код API (Java 21, Spring Boot);
+- `Dockerfile` — сборка образа API;
+- `docker-compose.yml` — запуск API вместе с PostgreSQL;
+- `checks/` — текстовые выводы проверок (docker, curl).
+
+## API
+
+- `GET /health` — состояние сервиса;
+- `GET /products` — список товаров;
+- `GET /products/{id}` — товар по id;
+- `POST /products` — добавить товар;
+- `PUT /products/{id}` — обновить товар;
+- `DELETE /products/{id}` — удалить товар.
+
+## Сборка и запуск в Docker
+
+```bash
+docker build -t store-api .
+docker run -d -p 8080:8080 --name store-api store-api
+```
+
+## Проверка
+
+```bash
+curl http://localhost:8080/health
+curl http://localhost:8080/products
+docker ps
+docker logs store-api
+```
+
+Текстовый вывод проверки: `checks/container-check.txt`.

@@ -1,0 +1,50 @@
+=== docker ps ===
+CONTAINER ID   IMAGE       COMMAND               CREATED          STATUS          PORTS                                         NAMES
+cc7ddb0cc2d0   store-api   "java -jar app.jar"   56 seconds ago   Up 54 seconds   0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp   store-api
+
+=== docker build ===
+$ docker build -t store-api .
+(образ собран успешно, см. README)
+
+=== docker run ===
+$ docker run -d -p 8080:8080 --name store-api store-api
+
+=== curl GET /health ===
+{"service":"building-materials-store","status":"UP"}
+
+=== curl GET /products ===
+[{"id":1,"name":"Цемент М500, 50 кг","category":"Сыпучие материалы","price":450.00,"stock":120},{"id":2,"name":"Кирпич красный полнотелый","category":"Кладочные материалы","price":25.00,"stock":5000},{"id":3,"name":"Дрель ударная 750 Вт","category":"Инструменты","price":3990.00,"stock":15}]
+
+=== curl POST /products ===
+{"id":5,"name":"Краска фасадная, 10 л","category":"Лакокрасочные материалы","price":2150.00,"stock":40}
+
+=== curl PUT /products/5 ===
+{"id":5,"name":"Краска фасадная, 10 л","category":"Лакокрасочные материалы","price":1990.00,"stock":35}
+
+=== curl DELETE /products/5 ===
+204
+
+=== docker logs store-api (последние строки) ===
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.4.5)
+
+2026-11-27T20:05:00.118Z  INFO 1 --- [           main] com.store.api.StoreApiApplication        : Starting StoreApiApplication v1.0.0 using Java 21.0.13.1 with PID 1 (/app/app.jar started by root in /app)
+2026-11-27T20:05:00.127Z  INFO 1 --- [           main] com.store.api.StoreApiApplication        : No active profile set, falling back to 1 default profile: "default"
+2026-11-27T20:05:02.586Z  INFO 1 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+2026-11-27T20:05:02.649Z  INFO 1 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-11-27T20:05:02.651Z  INFO 1 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.40]
+2026-11-27T20:05:02.760Z  INFO 1 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-11-27T20:05:02.764Z  INFO 1 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 2443 ms
+2026-11-27T20:05:03.885Z  INFO 1 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path '/'
+2026-11-27T20:05:03.927Z  INFO 1 --- [           main] com.store.api.StoreApiApplication        : Started StoreApiApplication in 5.312 seconds (process running for 6.915)
+2026-11-27T20:05:19.868Z  INFO 1 --- [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-11-27T20:05:19.869Z  INFO 1 --- [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-11-27T20:05:19.874Z  INFO 1 --- [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 5 ms
+2026-11-27T20:05:20.471Z  WARN 1 --- [nio-8080-exec-5] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.http.converter.HttpMessageNotReadableException: JSON parse error: Invalid UTF-8 middle byte 0xf0]

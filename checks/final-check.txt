@@ -46,3 +46,11 @@ store-orders  | 2026-11-27T20:20:50.375Z  INFO 1 --- [orders-service] [         
 store-orders  | 2026-11-27T20:21:04.375Z  INFO 1 --- [orders-service] [nio-8082-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
 store-orders  | 2026-11-27T20:21:04.376Z  INFO 1 --- [orders-service] [nio-8082-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
 store-orders  | 2026-11-27T20:21:04.382Z  INFO 1 --- [orders-service] [nio-8082-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 5 ms
+
+=== Логирование каждого сервиса (docker compose logs) ===
+--- catalog ---
+store-catalog  | 2026-11-27T20:30:14.251Z  INFO 1 --- [catalog-service] [nio-8081-exec-2] com.store.catalog.ProductController      : Добавлен товар в каталог: id=5, name=Краска фасадная, 10 л
+--- orders ---
+store-orders  | 2026-11-27T20:30:15.207Z  INFO 1 --- [orders-service] [nio-8082-exec-1] com.store.orders.OrderService            : Создан заказ: id=3, productId=1, quantity=2, total=3780.0
+--- notification ---
+store-notification  | 2026-11-27T20:30:15.812Z  INFO 1 --- [notification-service] [nio-8083-exec-5] c.s.n.NotificationController             : NOTIFICATION orderId=3 message=Создан заказ №3: Краска фасадная, 10 л x2 на сумму 3780.0 руб.

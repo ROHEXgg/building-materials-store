@@ -53,6 +53,20 @@ docker compose ps
 
 Все сервисы и база поднимаются одной командой. Наружу открыт только порт 8080 (API Gateway).
 
+## Сборка и запуск отдельного сервиса (контрольная точка «Контейнер»)
+
+Каждый сервис — самостоятельное приложение со своим Dockerfile:
+
+```bash
+docker build -t catalog-service ./services/catalog-service
+docker run -d -p 8081:8081 --name catalog catalog-service
+curl http://localhost:8081/health
+docker ps
+docker logs catalog
+```
+
+Текстовый вывод проверки контейнера: `checks/container-check.txt` (этап с одиночным API, см. историю коммитов).
+
 ## Проверка (минимальный сценарий)
 
 ```bash

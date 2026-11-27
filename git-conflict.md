@@ -44,4 +44,7 @@ git commit -m "fix: resolve merge conflict in README (combine payment and delive
 
 ## Граф веток
 
-Граф веток доступен в GitHub Network: вкладка **Insights → Network** в репозитории, а также в файле `git-network.png`.
+Граф веток доступен в GitHub Network по ссылке:
+https://github.com/ROHEXgg/building-materials-store/network
+
+(вкладка **Insights → Network** в репозитории).

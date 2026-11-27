@@ -1,5 +1,7 @@
 package com.store.orders;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -10,6 +12,8 @@ import java.util.Optional;
 
 @Service
 public class OrderService {
+
+    private static final Logger log = LoggerFactory.getLogger(OrderService.class);
 
     private final OrderRepository repository;
     private final CatalogClient catalogClient;
@@ -44,6 +48,8 @@ public class OrderService {
         order.setCreatedAt(Instant.now());
 
         Order saved = repository.save(order);
+        log.info("Создан заказ: id={}, productId={}, quantity={}, total={}",
+                saved.getId(), saved.getProductId(), saved.getQuantity(), saved.getTotalPrice());
 
         // обращение к notification-service по HTTP
         notificationClient.sendOrderNotification(saved.getId(),

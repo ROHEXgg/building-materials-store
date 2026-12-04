@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>СтройМаркет — магазин строительных товаров</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    background: #f0f2f5;
+    color: #1f2937;
+    min-height: 100vh;
+  }
+  header {
+    background: linear-gradient(135deg, #b45309, #d97706);
+    color: #fff;
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.15);
+  }
+  header h1 { font-size: 22px; display: flex; align-items: center; gap: 10px; }
+  .api-status {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,.15);
+    padding: 6px 14px; border-radius: 20px; font-size: 14px;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #9ca3af; }
+  .dot.up { background: #4ade80; box-shadow: 0 0 6px #4ade80; }
+  .dot.down { background: #f87171; box-shadow: 0 0 6px #f87171; }
+  .container { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+  .tab-btn {
+    border: none; background: #fff; color: #374151;
+    padding: 10px 22px; border-radius: 8px; cursor: pointer;
+    font-size: 15px; font-weight: 600;
+    box-shadow: 0 1px 3px rgba(0,0,0,.1);
+    transition: all .15s;
+  }
+  .tab-btn:hover { background: #fef3c7; }
+  .tab-btn.active { background: #d97706; color: #fff; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card {
+    background: #fff; border-radius: 10px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.1);
+    padding: 22px; margin-bottom: 20px;
+  }
+  .card h2 { font-size: 17px; margin-bottom: 14px; color: #b45309; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e5e7eb; }
+  th { background: #f9fafb; font-weight: 600; color: #6b7280; text-transform: uppercase; font-size: 12px; }
+  tr:hover td { background: #fffbeb; }
+  .form-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+  .field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 140px; }
+  .field label { font-size: 12px; color: #6b7280; font-weight: 600; }
+  input, select {
+    padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 6px;
+    font-size: 14px; outline: none; width: 100%;
+  }
+  input:focus, select:focus { border-color: #d97706; box-shadow: 0 0 0 2px rgba(217,119,6,.15); }
+  button.btn {
+    background: #d97706; color: #fff; border: none;
+    padding: 9px 18px; border-radius: 6px; cursor: pointer;
+    font-size: 14px; font-weight: 600; transition: background .15s;
+  }
+  button.btn:hover { background: #b45309; }
+  button.btn-danger { background: #ef4444; padding: 6px 12px; font-size: 13px; }
+  button.btn-danger:hover { background: #dc2626; }
+  button.btn-sm { padding: 6px 12px; font-size: 13px; }
+  .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 12px;
+    font-size: 12px; font-weight: 700;
+  }
+  .badge.CREATED { background: #dbeafe; color: #1d4ed8; }
+  .badge.PAID { background: #dcfce7; color: #15803d; }
+  .badge.CANCELLED { background: #fee2e2; color: #b91c1c; }
+  .badge.SHIPPED { background: #fef9c3; color: #a16207; }
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    padding: 12px 20px; border-radius: 8px; color: #fff;
+    font-size: 14px; font-weight: 600;
+    box-shadow: 0 4px 12px rgba(0,0,0,.25);
+    opacity: 0; transition: opacity .25s; pointer-events: none;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; }
+  .toast.ok { background: #16a34a; }
+  .toast.err { background: #dc2626; }
+  .empty { color: #9ca3af; text-align: center; padding: 24px; font-size: 14px; }
+  .notif-item {
+    border-left: 4px solid #d97706; background: #fffbeb;
+    padding: 12px 16px; border-radius: 6px; margin-bottom: 10px;
+  }
+  .notif-item .time { font-size: 12px; color: #9ca3af; margin-top: 4px; }
+  .price { font-weight: 700; white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🧱 СтройМаркет</h1>
+  <div class="api-status">
+    <span class="dot" id="apiDot"></span>
+    <span id="apiStatusText">проверка API…</span>
+  </div>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="catalog">Каталог товаров</button>
+    <button class="tab-btn" data-tab="orders">Заказы</button>
+    <button class="tab-btn" data-tab="notifications">Уведомления</button>
+  </div>
+
+  <!-- КАТАЛОГ -->
+  <div class="panel active" id="panel-catalog">
+    <div class="card">
+      <h2>Добавить товар</h2>
+      <div class="form-row">
+        <div class="field"><label>Название</label><input id="pName" placeholder="Цемент М500, 50 кг"></div>
+        <div class="field"><label>Категория</label><input id="pCategory" placeholder="Сухие смеси"></div>
+        <div class="field"><label>Цена, ₽</label><input id="pPrice" type="number" min="0" step="0.01" placeholder="450"></div>
+        <div class="field"><label>Остаток</label><input id="pStock" type="number" min="0" step="1" placeholder="100"></div>
+        <button class="btn" onclick="addProduct()">Добавить</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Товары</h2>
+      <table>
+        <thead><tr><th>ID</th><th>Название</th><th>Категория</th><th>Цена</th><th>Остаток</th><th></th></tr></thead>
+        <tbody id="productsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ЗАКАЗЫ -->
+  <div class="panel" id="panel-orders">
+    <div class="card">
+      <h2>Оформить заказ</h2>
+      <div class="form-row">
+        <div class="field" style="flex:3"><label>Товар</label><select id="oProduct"></select></div>
+        <div class="field"><label>Количество</label><input id="oQty" type="number" min="1" step="1" value="1"></div>
+        <button class="btn" onclick="addOrder()">Создать заказ</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Список заказов</h2>
+      <table>
+        <thead><tr><th>ID</th><th>Товар</th><th>Кол-во</th><th>Сумма</th><th>Статус</th><th>Создан</th><th></th></tr></thead>
+        <tbody id="ordersBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- УВЕДОМЛЕНИЯ -->
+  <div class="panel" id="panel-notifications">
+    <div class="card">
+      <h2>Уведомления (обновляются автоматически)</h2>
+      <div id="notifList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'http://localhost:8080/api';
+let productsCache = [];
+
+/* ---------- утилиты ---------- */
+function toast(msg, ok = true) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + (ok ? 'ok' : 'err');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+async function req(path, options = {}) {
+  const res = await fetch(API + path, {
+    headers: { 'Content-Type': 'application/json' },
+    ...options
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  if (res.status === 204) return null;
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+function fmtDate(s) {
+  if (!s) return '—';
+  try { return new Date(s).toLocaleString('ru-RU'); } catch { return s; }
+}
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ---------- статус API ---------- */
+async function checkHealth() {
+  const dot = document.getElementById('apiDot');
+  const txt = document.getElementById('apiStatusText');
+  try {
+    const h = await req('/health');
+    dot.className = 'dot up';
+    txt.textContent = 'API доступен: ' + (h.service || 'OK');
+  } catch {
+    dot.className = 'dot down';
+    txt.textContent = 'API недоступен (запустите docker compose up -d)';
+  }
+}
+
+/* ---------- каталог ---------- */
+async function loadProducts() {
+  const body = document.getElementById('productsBody');
+  try {
+    productsCache = await req('/products') || [];
+  } catch {
+    body.innerHTML = '<tr><td colspan="6" class="empty">Не удалось загрузить товары — API недоступен</td></tr>';
+    return;
+  }
+  if (!productsCache.length) {
+    body.innerHTML = '<tr><td colspan="6" class="empty">Товаров пока нет</td></tr>';
+  } else {
+    body.innerHTML = productsCache.map(p => `
+      <tr>
+        <td>${p.id}</td>
+        <td>${esc(p.name)}</td>
+        <td>${esc(p.category)}</td>
+        <td class="price">${Number(p.price).toLocaleString('ru-RU')} ₽</td>
+        <td>${p.stock}</td>
+        <td><button class="btn btn-danger" onclick="deleteProduct(${p.id})">Удалить</button></td>
+      </tr>`).join('');
+  }
+  // обновить список товаров в форме заказа
+  document.getElementById('oProduct').innerHTML = productsCache
+    .map(p => `<option value="${p.id}">${esc(p.name)} — ${Number(p.price).toLocaleString('ru-RU')} ₽</option>`)
+    .join('');
+}
+async function addProduct() {
+  const name = document.getElementById('pName').value.trim();
+  const category = document.getElementById('pCategory').value.trim();
+  const price = parseFloat(document.getElementById('pPrice').value);
+  const stock = parseInt(document.getElementById('pStock').value, 10);
+  if (!name || !category || isNaN(price) || isNaN(stock)) { toast('Заполните все поля товара', false); return; }
+  try {
+    await req('/products', { method: 'POST', body: JSON.stringify({ name, category, price, stock }) });
+    toast('Товар добавлен');
+    document.getElementById('pName').value = '';
+    document.getElementById('pCategory').value = '';
+    document.getElementById('pPrice').value = '';
+    document.getElementById('pStock').value = '';
+    loadProducts();
+  } catch (e) { toast('Ошибка: ' + e.message, false); }
+}
+async function deleteProduct(id) {
+  try {
+    await req('/products/' + id, { method: 'DELETE' });
+    toast('Товар удалён');
+    loadProducts();
+  } catch (e) { toast('Ошибка: ' + e.message, false); }
+}
+
+/* ---------- заказы ---------- */
+async function loadOrders() {
+  const body = document.getElementById('ordersBody');
+  let orders;
+  try {
+    orders = await req('/orders') || [];
+  } catch {
+    body.innerHTML = '<tr><td colspan="7" class="empty">Не удалось загрузить заказы — API недоступен</td></tr>';
+    return;
+  }
+  if (!orders.length) {
+    body.innerHTML = '<tr><td colspan="7" class="empty">Заказов пока нет</td></tr>';
+    return;
+  }
+  const statuses = ['CREATED', 'PAID', 'SHIPPED', 'CANCELLED'];
+  body.innerHTML = orders.map(o => `
+    <tr>
+      <td>${o.id}</td>
+      <td>${esc(o.productName || ('товар #' + o.productId))}</td>
+      <td>${o.quantity}</td>
+      <td class="price">${Number(o.totalPrice).toLocaleString('ru-RU')} ₽</td>
+      <td><span class="badge ${o.status}">${o.status}</span></td>
+      <td>${fmtDate(o.createdAt)}</td>
+      <td>
+        <select id="st-${o.id}" style="width:auto;display:inline-block">
+          ${statuses.map(s => `<option ${s === o.status ? 'selected' : ''}>${s}</option>`).join('')}
+        </select>
+        <button class="btn btn-sm" onclick="setStatus(${o.id})">OK</button>
+      </td>
+    </tr>`).join('');
+}
+async function addOrder() {
+  const productId = parseInt(document.getElementById('oProduct').value, 10);
+  const quantity = parseInt(document.getElementById('oQty').value, 10);
+  if (isNaN(productId) || isNaN(quantity) || quantity < 1) { toast('Выберите товар и количество', false); return; }
+  try {
+    await req('/orders', { method: 'POST', body: JSON.stringify({ productId, quantity }) });
+    toast('Заказ создан, уведомление отправлено');
+    loadOrders();
+    loadNotifications();
+  } catch (e) { toast('Ошибка: ' + e.message, false); }
+}
+async function setStatus(id) {
+  const status = document.getElementById('st-' + id).value;
+  try {
+    await req('/orders/' + id, { method: 'PUT', body: JSON.stringify({ status }) });
+    toast('Статус заказа обновлён');
+    loadOrders();
+    loadNotifications();
+  } catch (e) { toast('Ошибка: ' + e.message, false); }
+}
+
+/* ---------- уведомления ---------- */
+async function loadNotifications() {
+  const list = document.getElementById('notifList');
+  let items;
+  try {
+    items = await req('/notifications') || [];
+  } catch {
+    list.innerHTML = '<div class="empty">Не удалось загрузить уведомления — API недоступен</div>';
+    return;
+  }
+  if (!items.length) {
+    list.innerHTML = '<div class="empty">Уведомлений пока нет — создайте заказ на вкладке «Заказы»</div>';
+    return;
+  }
+  list.innerHTML = items.slice().reverse().map(n => {
+    const text = n.message || n.text || n.body || JSON.stringify(n);
+    return `<div class="notif-item">${esc(text)}<div class="time">${fmtDate(n.createdAt || n.timestamp)}</div></div>`;
+  }).join('');
+}
+
+/* ---------- вкладки ---------- */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ---------- запуск ---------- */
+checkHealth();
+loadProducts();
+loadOrders();
+loadNotifications();
+setInterval(checkHealth, 5000);
+setInterval(loadNotifications, 5000);
+</script>
+</body>
+</html>

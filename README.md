@@ -8,6 +8,16 @@
 
 Основной пользовательский сценарий: покупатель открывает каталог → выбирает товар → оформляет заказ → получает уведомление о статусе.
 
+## Веб-интерфейс (frontend)
+
+Для ручной проверки API есть простой веб-интерфейс, задеплоенный на GitHub Pages:
+
+**https://rohexgg.github.io/building-materials-store/**
+
+Вкладки: каталог товаров (добавление/удаление), заказы (создание, смена статуса), уведомления (автообновление). Индикатор в шапке показывает доступность API. Интерфейс обращается к локально запущенной системе (`http://localhost:8080/api`), поэтому перед проверкой нужно поднять проект: `docker compose up -d --build`.
+
+Исходник интерфейса — `frontend/index.html` (одна страница, без сборки), публикация — из ветки `gh-pages`.
+
 ## Архитектура
 
 Система состоит из трёх микросервисов, API Gateway и базы данных:
@@ -32,7 +42,8 @@ Java 21, Spring Boot 3, Spring Data JPA, PostgreSQL 16, nginx, Docker, Docker Co
 
 ## Структура проекта
 
-- `gateway/nginx.conf` — конфигурация API Gateway;
+- `gateway/nginx.conf` — конфигурация API Gateway (маршрутизация + CORS для веб-интерфейса);
+- `frontend/index.html` — веб-интерфейс для проверки API (GitHub Pages, ветка `gh-pages`);
 - `services/catalog-service/` — сервис каталога (Dockerfile внутри);
 - `services/orders-service/` — сервис заказов (Dockerfile внутри);
 - `services/notification-service/` — сервис уведомлений (Dockerfile внутри);
